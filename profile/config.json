@@ -1,0 +1,170 @@
+{
+  "username": "ashswin-git",
+  "name": "ASHWINI",
+  "role": "B.Tech CSE student who builds web apps, Telegram bots & AI tools",
+  "location": "India",
+  "photo": "profile/avatar.png",
+  "about": [
+    {
+      "message": "shipping a new build every day for #100DaysOfCode",
+      "date": "today",
+      "head": true
+    },
+    {
+      "message": "building web apps, Telegram bots and AI tools",
+      "date": "this week"
+    },
+    {
+      "message": "B.Tech CSE, 3rd semester",
+      "date": "2026"
+    },
+    {
+      "message": "started ashswin-git/daily-code, one project a day",
+      "date": "2026"
+    },
+    {
+      "message": "loves shipping things, from websites to games",
+      "date": "always"
+    },
+    {
+      "message": "init: joined GitHub",
+      "date": "Nov 2024"
+    }
+  ],
+  "stack": [
+    {
+      "name": "Python",
+      "icon": "python"
+    },
+    {
+      "name": "JavaScript",
+      "icon": "javascript"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "typescript"
+    },
+    {
+      "name": "HTML5",
+      "icon": "html5"
+    },
+    {
+      "name": "CSS",
+      "icon": "css"
+    },
+    {
+      "name": "React",
+      "icon": "react"
+    },
+    {
+      "name": "Vite",
+      "icon": "vite"
+    },
+    {
+      "name": "Tailwind",
+      "icon": "tailwindcss"
+    },
+    {
+      "name": "Node.js",
+      "icon": "nodedotjs"
+    },
+    {
+      "name": "Supabase",
+      "icon": "supabase"
+    },
+    {
+      "name": "Telegram",
+      "icon": "telegram"
+    },
+    {
+      "name": "Godot",
+      "icon": "godotengine"
+    },
+    {
+      "name": "Android",
+      "icon": "android"
+    },
+    {
+      "name": "Actions",
+      "icon": "githubactions"
+    },
+    {
+      "name": "Railway",
+      "icon": "railway"
+    },
+    {
+      "name": "Git",
+      "icon": "git"
+    }
+  ],
+  "projects": [
+    {
+      "repo": "daily-code",
+      "url": "https://github.com/ashswin-git/daily-code",
+      "description": "#100DaysOfCode: a new website, game, extension, app or tool every single day.",
+      "language": "Python",
+      "tags": [
+        "100days",
+        "daily"
+      ]
+    },
+    {
+      "repo": "global-pulse",
+      "url": "https://github.com/ashswin-git/global-pulse",
+      "description": "Animated world dashboard: stock exchanges, crypto, conflicts and disasters on a 3D globe.",
+      "language": "JavaScript",
+      "tags": [
+        "dashboard",
+        "3d-globe"
+      ]
+    },
+    {
+      "repo": "photo-studio",
+      "url": "https://github.com/ashswin-git/photo-studio",
+      "description": "Private, open-source product photo editor with AI background removal. Runs in the browser.",
+      "language": "JavaScript",
+      "tags": [
+        "ai",
+        "image-editor"
+      ]
+    },
+    {
+      "repo": "shadow-ninja",
+      "url": "https://github.com/ashswin-git/shadow-ninja",
+      "description": "Original 2D ninja action platformer in Godot 4: 12 stages, 3 bosses, Android APK.",
+      "language": "GDScript",
+      "tags": [
+        "game",
+        "godot"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "handle": "@ashswin-git",
+      "url": "https://github.com/ashswin-git",
+      "icon": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "ashwini-mehta",
+      "url": "https://www.linkedin.com/in/ashwini-mehta-9541aa374",
+      "icon": "linkedin"
+    }
+  ],
+  "_linkExamples": [
+    {
+      "label": "Instagram",
+      "handle": "@your_handle",
+      "url": "https://www.instagram.com/your_handle",
+      "icon": "instagram"
+    },
+    {
+      "label": "Email",
+      "handle": "you@example.com",
+      "url": "mailto:you@example.com",
+      "icon": "gmail"
+    }
+  ]
+}
