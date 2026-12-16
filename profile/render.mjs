@@ -85,7 +85,7 @@ class Card {
       "@font-face{font-family:J;src:url(data:font/woff2;base64," + Buffer.from(reg).toString("base64") + ") format('woff2');font-weight:400}" +
       "@font-face{font-family:J;src:url(data:font/woff2;base64," + Buffer.from(bold).toString("base64") + ") format('woff2');font-weight:700}" +
       "text{font-family:J,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}" +
-      ".pop,.fade,.drop,.flip,.dim,.glow,.draw,.sweep,.type,.rise{animation-duration:" + T + "s;animation-iteration-count:infinite;animation-fill-mode:both;transform-box:fill-box;transform-origin:center}" +
+      ".pop,.fade,.drop,.flip,.dim,.noise,.glow,.draw,.sweep,.type,.rise{animation-duration:" + T + "s;animation-iteration-count:infinite;animation-fill-mode:both;transform-box:fill-box;transform-origin:center}" +
       ".pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}" +
       "@keyframes pop{0%{opacity:0;transform:scale(.2)}" + pct(0.35) + "{opacity:1;transform:scale(1)}88%{opacity:1;transform:scale(1)}" + pct(T * 0.88 + 0.35) + "{opacity:0;transform:scale(.2)}100%{opacity:0;transform:scale(.2)}}" +
       ".fade{animation-name:fade;animation-timing-function:ease-out}" +
@@ -98,6 +98,8 @@ class Card {
       "@keyframes flip{0%{opacity:0;transform:scaleX(0)}" + pct(0.45) + "{opacity:1;transform:scaleX(1)}88%{opacity:1;transform:scaleX(1)}" + pct(T * 0.88 + 0.35) + "{opacity:0;transform:scaleX(0)}100%{opacity:0;transform:scaleX(0)}}" +
       ".dim{opacity:.16;animation-name:dim;animation-timing-function:ease-in-out}" +
       "@keyframes dim{0%{opacity:1}" + pct(1.2) + "{opacity:1}" + pct(1.8) + "{opacity:.16}88%{opacity:.16}" + pct(T * 0.88 + 0.6) + "{opacity:1}100%{opacity:1}}" +
+      ".noise{opacity:0;animation-name:noise;animation-timing-function:ease-in-out}" +
+      "@keyframes noise{0%{opacity:0}" + pct(0.3) + "{opacity:1}" + pct(1.2) + "{opacity:1}" + pct(1.9) + "{opacity:0}88%{opacity:0}" + pct(T * 0.88 + 0.3) + "{opacity:0}100%{opacity:0}}" +
       ".glow{animation-name:glow;animation-timing-function:ease-out}" +
       "@keyframes glow{0%{opacity:0;transform:scale(.4)}" + pct(0.3) + "{opacity:1;transform:scale(1.25)}" + pct(0.6) + "{opacity:1;transform:scale(1)}88%{opacity:1;transform:scale(1)}" + pct(T * 0.88 + 0.3) + "{opacity:0}100%{opacity:0}}" +
       ".draw{animation-name:draw;animation-timing-function:ease-in-out;stroke-dasharray:1;stroke-dashoffset:0}" +
@@ -133,77 +135,123 @@ const PIX = {
   "-": ["00000","00000","00000","11111","00000","00000","00000"], " ": ["00000","00000","00000","00000","00000","00000","00000"],
 };
 
+// bold 9-row pixel font, strokes 2-3 squares thick
+const PIXB = {
+  A: ["..#####..", ".#######.", "###...###", "###...###", "###...###", "#########", "#########", "###...###", "###...###"],
+  B: ["#######..", "########.", "###...###", "###...###", "########.", "########.", "###...###", "########.", "#######.."],
+  C: [".#######.", "#########", "###...###", "###......", "###......", "###......", "###...###", "#########", ".#######."],
+  D: ["#######..", "########.", "###...###", "###...###", "###...###", "###...###", "###...###", "########.", "#######.."],
+  E: ["#########", "#########", "###......", "###......", "########.", "########.", "###......", "#########", "#########"],
+  F: ["#########", "#########", "###......", "###......", "########.", "########.", "###......", "###......", "###......"],
+  G: [".#######.", "#########", "###...###", "###......", "###..####", "###..####", "###...###", "#########", ".#######."],
+  H: ["###...###", "###...###", "###...###", "#########", "#########", "###...###", "###...###", "###...###", "###...###"],
+  I: ["#######", "#######", "..###..", "..###..", "..###..", "..###..", "..###..", "#######", "#######"],
+  J: ["....#####", "....#####", "......###", "......###", "......###", "......###", "###...###", "#########", ".#######."],
+  K: ["###...###", "###..###.", "###.###..", "######...", "#####....", "######...", "###.###..", "###..###.", "###...###"],
+  L: ["###......", "###......", "###......", "###......", "###......", "###......", "###......", "#########", "#########"],
+  M: ["###...###", "####.####", "#########", "###.#.###", "###.#.###", "###...###", "###...###", "###...###", "###...###"],
+  N: ["###...###", "####..###", "####..###", "###.#.###", "###.#.###", "###..####", "###..####", "###...###", "###...###"],
+  O: [".#######.", "#########", "###...###", "###...###", "###...###", "###...###", "###...###", "#########", ".#######."],
+  P: ["########.", "#########", "###...###", "###...###", "#########", "########.", "###......", "###......", "###......"],
+  Q: [".#######.", "#########", "###...###", "###...###", "###...###", "###.#.###", "###..####", "#########", ".#####.##"],
+  R: ["########.", "#########", "###...###", "###...###", "#########", "########.", "###.###..", "###..###.", "###...###"],
+  S: [".#######.", "#########", "###...###", "####.....", "..#####..", ".....###.", "###...###", "#########", ".#######."],
+  T: ["#########", "#########", "...###...", "...###...", "...###...", "...###...", "...###...", "...###...", "...###..."],
+  U: ["###...###", "###...###", "###...###", "###...###", "###...###", "###...###", "###...###", "#########", ".#######."],
+  V: ["###...###", "###...###", "###...###", "###...###", "###...###", ".###.###.", ".###.###.", "..#####..", "...###..."],
+  W: ["###...###", "###...###", "###...###", "###.#.###", "###.#.###", "###.#.###", "#########", ".###.###.", ".##...##."],
+  X: ["###...###", "###...###", ".###.###.", "..#####..", "...###...", "..#####..", ".###.###.", "###...###", "###...###"],
+  Y: ["###...###", "###...###", ".###.###.", "..#####..", "...###...", "...###...", "...###...", "...###...", "...###..."],
+  Z: ["#########", "#########", ".....###.", "....###..", "...###...", "..###....", ".###.....", "#########", "#########"],
+  "-": [".........", ".........", ".........", ".........", ".#######.", ".#######.", ".........", ".........", "........."],
+  " ": ["....", "....", "....", "....", "....", "....", "....", "....", "...."],
+};
+
 // ---------- photo ----------
+// Wide cut-out of the person on the bike -> grid. Returns { cols, rows, cells } with
+// -1 = background, 0..4 = tone (0 darkest subject ... 4 brightest).
 async function photoGrid() {
-  const N = 40;
   const src = path.join(ROOT, cfg.photo);
   const meta = await sharp(src).metadata();
-  const side = Math.min(meta.width, meta.height);
-  // alpha from the photo (transparent = background), brightness boosted with local contrast (CLAHE)
-  const { data: alpha } = await sharp(src).ensureAlpha().resize(N, N, { fit: "cover" }).extractChannel(3).raw().toBuffer({ resolveWithObject: true });
-  const sq = await sharp(src).flatten({ background: "#808080" }).resize(side, side, { fit: "cover" }).png().toBuffer();
-  const eq = await sharp(sq).greyscale().clahe({ width: Math.round(side / 6), height: Math.round(side / 6), maxSlope: 4 }).png().toBuffer();
-  const { data: lumBuf } = await sharp(eq).resize(N, N, { fit: "cover" }).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
-  const px = new Uint8Array(N * N * 4);
-  for (let i = 0; i < N * N; i++) { px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = lumBuf[i]; px[i * 4 + 3] = alpha[i]; }
+  const cols = cfg.photoCols || 64;
+  const rows = Math.max(1, Math.round((cols * meta.height) / meta.width));
+  const flat = await sharp(src).flatten({ background: "#808080" }).greyscale().png().toBuffer();
+  const sharpLum = await sharp(flat).sharpen({ sigma: 6, m1: 1.2, m2: 2.5 }).png().toBuffer();
+  const { data: lum } = await sharp(sharpLum).resize(cols, rows, { fit: "fill", kernel: "mitchell" }).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
+  const { data: alp } = await sharp(src).ensureAlpha().extractChannel(3).resize(cols, rows, { fit: "fill", kernel: "mitchell" }).raw().toBuffer({ resolveWithObject: true });
+  const fg = [];
+  for (let i = 0; i < cols * rows; i++) if (alp[i] > 115) fg.push(lum[i]);
+  fg.sort((x, y) => x - y);
+  const q = (p) => fg.length ? fg[Math.min(fg.length - 1, Math.floor(p * fg.length))] : 0;
+  const lo = q(0.02), hi = Math.max(lo + 1, q(0.98));
   const cells = [];
-  for (let i = 0; i < N * N; i++) {
-    const [r, g, b, a] = [px[i * 4], px[i * 4 + 1], px[i * 4 + 2], px[i * 4 + 3]];
-    cells.push({ a: a / 255, l: (0.299 * r + 0.587 * g + 0.114 * b) / 255 });
+  for (let i = 0; i < cols * rows; i++) {
+    if (alp[i] <= 115) { cells.push(-1); continue; }
+    const t = Math.max(0, Math.min(1, (lum[i] - lo) / (hi - lo)));
+    cells.push(1 + Math.min(3, Math.floor(t * 4))); // lifted: darkest subject still clearly above the background
   }
-  const person = cells.filter((c) => c.a > 0.5).map((c) => c.l).sort((x, y) => x - y);
-  const rank = (l) => { let lo = 0, hi = person.length; while (lo < hi) { const m = (lo + hi) >> 1; if (person[m] < l) lo = m + 1; else hi = m; } return person.length ? lo / person.length : 0; };
-  // 0 = background, 1..7 = brightness rank (histogram-equalised for contrast)
-  return cells.map((c) => (c.a <= 0.5 ? 0 : 1 + Math.min(6, Math.floor(rank(c.l) * 7))));
+  return { cols, rows, cells };
 }
 
 // ---------- cards ----------
 async function header(mode, grid) {
   const c = new Card("header", 1280, 420, mode, 12);
   const th = c.th, rand = rng(7);
-  // photo
-  const P = 9, px0 = 40, py0 = 30;
+  // photo (wide, person on the bike)
+  const { cols: pc, rows: pr, cells } = grid;
+  const P = Math.min(Math.floor(384 / pr), Math.floor(560 / pc));
+  const sz = r1(P * 0.82), rad = r1(P * 0.2);
+  const pw = pc * P, ph = pr * P;
+  const px0 = 28, py0 = Math.round((420 - ph) / 2);
+  const bgCol = mode === "dark" ? "#1B0C0C" : "#F4E6E0";
+  const tone = mode === "dark" ? ["#3A0B0E", "#6A0E14", "#A8131A", "#E1141A", "#FF6B6E"] : ["#F9D9D3", "#F3A79E", "#EE6F66", "#D8111A", "#7A0810"];
   let s = "";
-  for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
-    const v = grid[y * 40 + x];
-    const X = px0 + x * P, Y = py0 + y * P;
-    if (!v) { s += '<rect x="' + X + '" y="' + Y + '" width="7.5" height="7.5" rx="1.6" fill="' + th.sq[0] + '"/>'; continue; }
-    const shade = mode === "dark" ? th.face[v] : th.face[8 - v];
-    s += '<rect x="' + X + '" y="' + Y + '" width="7.5" height="7.5" rx="1.6" fill="' + shade + '" class="pop ' + c.d(y * 38 + x * 6 + rand() * 160) + '"/>';
+  for (let y = 0; y < pr; y++) for (let x = 0; x < pc; x++) {
+    const v = cells[y * pc + x];
+    const X = r1(px0 + x * P), Y = r1(py0 + y * P);
+    if (v < 0) { s += '<rect x="' + X + '" y="' + Y + '" width="' + sz + '" height="' + sz + '" rx="' + rad + '" fill="' + bgCol + '"/>'; continue; }
+    s += '<rect x="' + X + '" y="' + Y + '" width="' + sz + '" height="' + sz + '" rx="' + rad + '" fill="' + tone[v] + '" class="pop ' + c.d(150 + (x / pc) * 900 + (y / pr) * 500 + rand() * 120) + '"/>';
   }
   c.add(s);
-  // name grid
+
+  // name: bold 9-row pixel letters, 2-square strokes, 1-column gaps, uniform dim background
   const name = cfg.name.toUpperCase().slice(0, 8);
-  const cols = name.length * 6 + 1, rows = 9;
-  const pitch = Math.min(22, Math.floor(790 / cols)), sz = pitch - 3;
-  const nx0 = 450 + Math.floor((790 - cols * pitch) / 2), ny0 = 44;
+  const glyphs = [...name].map((ch) => PIXB[ch] || PIXB[" "]);
+  const gap = 1, pad = 2;
+  const gw = glyphs.reduce((t, g) => t + g[0].length, 0) + gap * (glyphs.length - 1);
+  const cols = gw + pad * 2, rows = 9 + 2;
+  const ax0 = px0 + pw + 36, ax1 = 1244, avail = ax1 - ax0;
+  const pitch = Math.min(14, Math.floor(avail / cols)), lsz = r1(pitch * 0.82);
+  const nx0 = ax0 + Math.floor((avail - cols * pitch) / 2), ny0 = 40;
   const on = new Set();
-  [...name].forEach((ch, i) => (PIX[ch] || PIX[" "]).forEach((row, ry) => [...row].forEach((b, rx) => { if (b === "1") on.add((1 + ry) + "," + (1 + i * 6 + rx)); })));
+  let gx = pad;
+  for (const g of glyphs) {
+    g.forEach((row, ry) => [...row].forEach((bch, rx) => { if (bch === "#") on.add((1 + ry) + "," + (gx + rx)); }));
+    gx += g[0].length + gap;
+  }
+  const dim = mode === "dark" ? "#24100F" : "#F1E2DD";
+  const letter = mode === "dark" ? "#FF5A5E" : "#E1141A";
   let base = "", noise = "", lit = "", clip = "";
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const X = nx0 + x * pitch, Y = ny0 + y * pitch;
-    base += '<rect x="' + X + '" y="' + Y + '" width="' + sz + '" height="' + sz + '" rx="3" fill="' + th.sq[0] + '"/>';
+    const X = r1(nx0 + x * pitch), Y = r1(ny0 + y * pitch);
+    base += '<rect x="' + X + '" y="' + Y + '" width="' + lsz + '" height="' + lsz + '" rx="2.4" fill="' + dim + '"/>';
+    const isOn = on.has(y + "," + x);
     const lv = rand() < 0.45 ? 0 : 1 + Math.floor(rand() * 4);
-    if (lv) noise += '<rect x="' + X + '" y="' + Y + '" width="' + sz + '" height="' + sz + '" rx="3" fill="' + th.sq[lv] + '" class="dim ' + c.d(x * 28) + '"/>';
-    if (on.has(y + "," + x)) {
-      lit += '<rect x="' + X + '" y="' + Y + '" width="' + sz + '" height="' + sz + '" rx="3" fill="' + th.sq[3] + '" class="pop ' + c.d(1300 + x * 40 + y * 12) + '"/>';
-      clip += '<rect x="' + X + '" y="' + Y + '" width="' + sz + '" height="' + sz + '" rx="3"/>';
+    if (lv && !isOn) noise += '<rect x="' + X + '" y="' + Y + '" width="' + lsz + '" height="' + lsz + '" rx="2.4" fill="' + th.sq[lv] + '" class="noise ' + c.d(x * 14) + '"/>';
+    if (isOn) {
+      lit += '<rect x="' + X + '" y="' + Y + '" width="' + lsz + '" height="' + lsz + '" rx="2.4" fill="' + letter + '" class="pop ' + c.d(1300 + x * 28 + y * 10) + '"/>';
+      clip += '<rect x="' + X + '" y="' + Y + '" width="' + lsz + '" height="' + lsz + '" rx="2.4"/>';
     }
   }
   c.sweepDist = cols * pitch + 200;
   c.add(base + noise + lit);
-  c.add('<defs><clipPath id="nm">' + clip + '</clipPath><linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="' + (mode === "dark" ? 0.55 : 0.6) + '"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>');
+  c.add('<defs><clipPath id="nm">' + clip + '</clipPath><linearGradient id="sw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="' + (mode === "dark" ? 0.45 : 0.55) + '"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>');
   c.add('<g clip-path="url(#nm)"><rect x="' + (nx0 - 200) + '" y="' + ny0 + '" width="160" height="' + rows * pitch + '" fill="url(#sw)" class="sweep ' + c.d(3200) + '"/></g>');
   // role + location
-  const ty = ny0 + rows * pitch + 52;
-  c.add(c.text(nx0 + pitch, ty, cfg.role, { size: 19, weight: 700, cls: "fade " + c.d(2600) }));
-  c.add('<g class="fade ' + c.d(2800) + '"><rect x="' + (nx0 + pitch) + '" y="' + (ty + 22) + '" width="9" height="9" rx="2" fill="' + th.accent + '"/>' + c.text(nx0 + pitch + 18, ty + 31, cfg.location + "  ·  github.com/" + cfg.username, { size: 14, fill: th.sub }) + "</g>");
-  // legend
-  const lx = 1240 - 5 * 16 - 90, ly = 372;
-  let lg = c.text(lx, ly + 11, "Less", { size: 12, fill: th.sub, anchor: "end" });
-  th.sq.forEach((col, i) => (lg += '<rect x="' + (lx + 8 + i * 16) + '" y="' + ly + '" width="12" height="12" rx="2.5" fill="' + col + '"/>'));
-  lg += c.text(lx + 8 + 5 * 16 + 6, ly + 11, "More", { size: 12, fill: th.sub });
-  c.add('<g class="fade ' + c.d(3000) + '">' + lg + "</g>");
+  const tx = nx0 + pad * pitch;
+  const ty = ny0 + rows * pitch + 58;
+  c.add(c.text(tx, ty, cfg.role, { size: 15.5, weight: 700, cls: "fade " + c.d(2600) }));
+  c.add('<g class="fade ' + c.d(2800) + '"><rect x="' + tx + '" y="' + (ty + 22) + '" width="9" height="9" rx="2" fill="' + th.accent + '"/>' + c.text(tx + 18, ty + 31, cfg.location + "  ·  github.com/" + cfg.username, { size: 14, fill: th.sub }) + "</g>");
   return c.svg(cfg.name + ": " + cfg.role + ", " + cfg.location);
 }
 
@@ -285,31 +333,31 @@ async function languages(mode) {
   const c = new Card("languages", 630, 380, mode, 12);
   c.usesData = true;
   const th = c.th;
-  c.add(c.title("languages", "1 square = 1% of code"));
-  const entries = Object.entries(data.languages).map(([k, v]) => [k, v.size]).sort((a, b) => b[1] - a[1]);
-  const total = entries.reduce((s, e) => s + e[1], 0) || 1;
-  const top = entries.slice(0, 5);
-  const rest = entries.slice(5).reduce((s, e) => s + e[1], 0);
-  const list = rest > 0 ? [...top, ["Other", rest]] : top;
-  // largest-remainder rounding to exactly 100 squares
-  const raw = list.map(([n, v]) => (v / total) * 100);
-  const cnt = raw.map(Math.floor);
-  let left = 100 - cnt.reduce((a, b) => a + b, 0);
-  raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { cnt[i]++; left--; } });
+  // Fixed two segments, whatever the API returns: Python (its real share of public code) and AI (everything else).
+  c.add(c.title("languages", "Python & AI"));
+  const entries = Object.entries(data.languages);
+  const total = entries.reduce((s, e) => s + e[1].size, 0) || 1;
+  const py = (data.languages.Python ? data.languages.Python.size : 0) / total;
+  const pyCount = Math.max(0, Math.min(100, Math.round(py * 100)));
+  const list = [
+    { name: "Python", count: pyCount, pct: py * 100, color: th.lang[0] },
+    { name: "AI", count: 100 - pyCount, pct: null, color: th.lang[3] },
+  ];
   const P = 25, S = 21, gx = 40, gy = 66;
   let idx = 0, s = "";
-  list.forEach((_, li) => { for (let k = 0; k < cnt[li]; k++, idx++) {
+  list.forEach((seg) => { for (let k = 0; k < seg.count; k++, idx++) {
     const x = idx % 10, y = Math.floor(idx / 10);
-    s += '<rect x="' + (gx + x * P) + '" y="' + (gy + y * P) + '" width="' + S + '" height="' + S + '" rx="4" fill="' + th.lang[li] + '" class="pop ' + c.d(150 + idx * 22) + '"/>';
+    s += '<rect x="' + (gx + x * P) + '" y="' + (gy + y * P) + '" width="' + S + '" height="' + S + '" rx="4" fill="' + seg.color + '" class="pop ' + c.d(150 + idx * 22) + '"/>';
   } });
   c.add(s);
-  list.forEach(([n], li) => {
-    const y = 92 + li * 40, dl = 300 + li * 300;
-    const pct = ((list[li][1] / total) * 100);
-    c.add('<g class="fade ' + c.d(dl) + '"><rect x="320" y="' + (y - 13) + '" width="16" height="16" rx="3.5" fill="' + th.lang[li] + '"/>' + c.text(348, y, n, { size: 15, weight: 700 }) +
-      c.text(590, y, (pct < 0.1 ? "<0.1" : pct.toFixed(1)) + "%", { size: 14, fill: th.sub, anchor: "end" }) + "</g>");
+  list.forEach((seg, li) => {
+    const y = 150 + li * 84, dl = 400 + li * 400;
+    let g = '<rect x="322" y="' + (y - 20) + '" width="22" height="22" rx="5" fill="' + seg.color + '"/>' + c.text(358, y, seg.name, { size: 24, weight: 700 });
+    if (seg.pct !== null) g += c.text(358, y + 28, (seg.pct < 0.1 ? "<0.1" : seg.pct.toFixed(1)) + "% of public code", { size: 13, fill: th.sub });
+    else g += c.text(358, y + 28, "AI tools & projects", { size: 13, fill: th.sub });
+    c.add('<g class="fade ' + c.d(dl) + '">' + g + "</g>");
   });
-  return c.svg("Languages: " + list.map(([n], i) => n + " " + ((list[i][1] / total) * 100).toFixed(1) + "%").join(", "));
+  return c.svg("Languages: Python" + (py > 0 ? " " + (py * 100).toFixed(1) + "% of public code" : "") + " and AI");
 }
 
 function streaks(days) {
